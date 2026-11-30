@@ -33,6 +33,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
   const { user, hasPermission } = useAuth();
   const isAdmin = (user?.role_id === 1) || Boolean(user?.role && user.role.toLowerCase().includes('admin'));
   const canApplyDiscount = isAdmin || hasPermission('comprobantes_descuento');
+  const canAnularComprobante = isAdmin || hasPermission('comprobantes_anular');
 
   const [comprobantesData, setComprobantesData] = useState<any>({ data: [], current_page: 1, last_page: 1, total: 0 });
   const [catalogos, setCatalogos] = useState<any>({ estados_pago: [], estados_ropa: [], metodos_pago: [] });
@@ -601,6 +602,10 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
   };
 
   const handleAnular = async (ticket: any) => {
+    if (!canAnularComprobante) {
+      alert('No tienes permiso para anular comprobantes.');
+      return;
+    }
     if (!window.confirm(`¿Estás seguro de que deseas ANULAR el comprobante "${ticket.cod_comprobante}"?\nEsta acción revertirá los pagos registrados en caja y el comprobante pasará a estado ANULADO.`)) {
       return;
     }
@@ -1276,7 +1281,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
                           >
                             <MessageSquare size={14} /> WhatsApp
                           </button>
-                          {t.estado_comprobante_id !== 3 && (
+                          {canAnularComprobante && t.estado_comprobante_id !== 3 && (
                             <button
                               className="btn-secondary"
                               style={{
@@ -1442,7 +1447,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
                     >
                       <MessageSquare size={16} /> WhatsApp
                     </button>
-                    {t.estado_comprobante_id !== 3 && (
+                    {canAnularComprobante && t.estado_comprobante_id !== 3 && (
                       <button
                         type="button"
                         className="btn-secondary"

@@ -480,6 +480,11 @@ class ComprobanteController extends Controller
         if (!empty($validated['estado_comprobante_id'])) {
             $nuevoEstadoComp = (int)$validated['estado_comprobante_id'];
             if ($nuevoEstadoComp === 3) {
+                if (!$user->hasPermission('comprobantes_anular')) {
+                    return response()->json([
+                        'message' => 'No tienes permiso para anular comprobantes.',
+                    ], 403);
+                }
                 // Al anular el comprobante, eliminamos los ingresos reportados para no alterar la caja ni el reporte financiero
                 ReporteIngreso::where('cod_comprobante', $comprobante->cod_comprobante)->delete();
                 $comprobante->monto_abonado = 0;
