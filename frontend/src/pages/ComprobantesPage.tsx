@@ -30,8 +30,9 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
   onClearFilterPreset,
   onResetTriggerCreateTicket,
 }) => {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const isAdmin = (user?.role_id === 1) || Boolean(user?.role && user.role.toLowerCase().includes('admin'));
+  const canApplyDiscount = isAdmin || hasPermission('comprobantes_descuento');
 
   const [comprobantesData, setComprobantesData] = useState<any>({ data: [], current_page: 1, last_page: 1, total: 0 });
   const [catalogos, setCatalogos] = useState<any>({ estados_pago: [], estados_ropa: [], metodos_pago: [] });
@@ -422,7 +423,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
 
   const calculateTotal = () => {
     const raw = calculateSubtotalRaw();
-    const desc = Number(createForm.descuento || 0);
+    const desc = canApplyDiscount ? Number(createForm.descuento || 0) : 0;
     return Math.max(0, raw - desc);
   };
 
@@ -508,7 +509,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
         tipo_comprobante: createForm.tipo_comprobante,
         cliente_id: Number(createForm.cliente_id),
         metodo_pago_id: Number(createForm.metodo_pago_id || 4),
-        descuento: Number(createForm.descuento || 0),
+        descuento: canApplyDiscount ? Number(createForm.descuento || 0) : 0,
         monto_abonado: montoAbonadoReal,
         num_ruc: createForm.tipo_comprobante === 'F' ? createForm.num_ruc : null,
         razon_social: createForm.tipo_comprobante === 'F' ? createForm.razon_social : null,
@@ -1502,7 +1503,7 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
       {/* Modal Registrar Comprobante Estilo Java / VJS */}
       {showCreateModal && (() => {
         const rawSubtotal = calculateSubtotalRaw();
-        const descVal = Number(createForm.descuento || 0);
+        const descVal = canApplyDiscount ? Number(createForm.descuento || 0) : 0;
         const totalFinal = Math.max(0, rawSubtotal - descVal);
         const igvCalculado = totalFinal * 0.18;
         const opGravadas = totalFinal - igvCalculado;
@@ -1930,33 +1931,35 @@ export const ComprobantesPage: React.FC<ComprobantesPageProps> = ({
                         <h3 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a', margin: 0 }}>S/. {totalFinal.toFixed(2)}</h3>
                       </div>
 
-                      {/* Descuento */}
-                      <div style={{ marginBottom: '14px' }}>
-                        <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#334155', marginBottom: '4px' }}>
-                          DESCUENTO (S/):
-                        </label>
-                        <input
-                          type="number"
-                          step="0.50"
-                          min="0"
-                          className="form-input"
-                          value={createForm.descuento}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setCreateForm(prev => {
-                              const desc = Number(val || 0);
-                              const sub = calculateSubtotalRaw();
-                              const newTot = Math.max(0, sub - desc);
-                              return {
-                                ...prev,
-                                descuento: val,
-                                monto_abonado: prev.estado_comprobante_id === '4' ? newTot.toFixed(2) : prev.monto_abonado
-                              };
-                            });
-                          }}
-                          style={{ width: '100%', padding: '8px 12px', fontSize: '0.9rem', backgroundColor: '#ffffff' }}
-                        />
-                      </div>
+                      {/* Descuento (solo roles con permiso) */}
+                      {canApplyDiscount && (
+                        <div style={{ marginBottom: '14px' }}>
+                          <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#334155', marginBottom: '4px' }}>
+                            DESCUENTO (S/):
+                          </label>
+                          <input
+                            type="number"
+                            step="0.50"
+                            min="0"
+                            className="form-input"
+                            value={createForm.descuento}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setCreateForm(prev => {
+                                const desc = Number(val || 0);
+                                const sub = calculateSubtotalRaw();
+                                const newTot = Math.max(0, sub - desc);
+                                return {
+                                  ...prev,
+                                  descuento: val,
+                                  monto_abonado: prev.estado_comprobante_id === '4' ? newTot.toFixed(2) : prev.monto_abonado
+                                };
+                              });
+                            }}
+                            style={{ width: '100%', padding: '8px 12px', fontSize: '0.9rem', backgroundColor: '#ffffff' }}
+                          />
+                        </div>
+                      )}
 
                       {/* Monto Abonado */}
                       <div style={{ marginBottom: '14px' }}>

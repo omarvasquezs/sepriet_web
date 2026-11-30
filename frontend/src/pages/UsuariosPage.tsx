@@ -32,6 +32,7 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { id: 'comprobantes_consultar', name: 'Consultar e Imprimir', desc: 'Filtrar listado, ver comprobante, imprimir ticket térmico y enviar WhatsApp' },
       { id: 'comprobantes_abono', name: 'Registrar Abonos y Cobros', desc: 'Cobrar saldos pendientes de tickets emitidos' },
       { id: 'comprobantes_anular', name: 'Anular Comprobantes', desc: 'Cancelar tickets y revertir movimientos de cobro en caja' },
+      { id: 'comprobantes_descuento', name: 'Aplicar Descuentos', desc: 'Aplicar descuentos monetarios al emitir nuevos comprobantes' },
     ]
   },
   {
@@ -97,6 +98,7 @@ const ROLE_PRESETS: Record<string, string[]> = {
     'comprobantes_consultar',
     'comprobantes_abono',
     'comprobantes_anular',
+    'comprobantes_descuento',
     'clientes',
     'servicios',
     'caja_apertura',

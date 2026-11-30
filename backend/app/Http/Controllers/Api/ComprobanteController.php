@@ -254,6 +254,13 @@ class ComprobanteController extends Controller
             'detalles.*.costo_kilo' => 'required|numeric|min:0',
         ]);
 
+        $requestedDescuento = (float)($validated['descuento'] ?? 0);
+        if ($requestedDescuento > 0 && !$request->user()->hasPermission('comprobantes_descuento')) {
+            return response()->json([
+                'message' => 'No tienes permiso para aplicar descuentos en comprobantes.',
+            ], 403);
+        }
+
         if (empty($validated['fecha_operacion'])) {
             $cajaAbierta = CajaAperturaCierre::whereNull('datetime_cierre')
                 ->whereDate('datetime_apertura', now()->toDateString())

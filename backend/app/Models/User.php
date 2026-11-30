@@ -37,4 +37,21 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'role_id');
     }
+
+    public function hasPermission(string $permission): bool
+    {
+        $role = $this->relationLoaded('role') ? $this->role : $this->role()->first();
+        $roleName = strtoupper($role ? ($role->nom_rol ?? $role->role_name ?? '') : '');
+
+        if ((int) $this->role_id === 1 || str_contains($roleName, 'ADMIN')) {
+            return true;
+        }
+
+        $permisos = $role ? ($role->permisos ?? []) : [];
+        if (!is_array($permisos)) {
+            return false;
+        }
+
+        return in_array($permission, $permisos, true);
+    }
 }
